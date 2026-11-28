@@ -74,7 +74,7 @@ Propagates observational uncertainties with 10,000 Monte Carlo samples. The inpu
 - the LG barycenter velocity from the CMB dipole: $620 \pm 15$ km/s towards $(l, b) = (271.9^\circ, 29.6^\circ)$;
 - the sky positions and distances of the MW centre and M31.
 
-From these it computes the MW→M31 separation vector and $\mu$. It also stores literature values for $v_r$, $v_t$ and $M_{\rm LG}$. The output is `results/montecarlo_results.csv`, with the mean in row 0 and the standard deviation in row 1 of each column. No random seed is set, so the values change slightly from run to run.
+From these it computes the MW→M31 separation vector and $\mu$. It also stores literature values for $v_r$, $v_t$ and $M_{\rm LG}$. The output is `results/montecarlo_results.csv`, with the mean in row 0 and the standard deviation in row 1 of each column. No random seed is set, so the values change slightly from run to run. The file used for the paper is kept in the repository as `analysis/montecarlo_results_paper.csv` (see [Reproducibility](#reproducibility)).
 
 ### 3. Select analogue samples and compare them: `analysis/all_cosmo.py`
 ```bash
@@ -125,23 +125,30 @@ Reads the outputs of steps 2–4 and `analysis/filtered_cosmologies_latex.csv`, 
 | Path | Contents |
 |---|---|
 | `src/find_pairs_abacus.py` | Step 1: pair finding on the AbacusSummit catalogues |
-| `src/read_hdf5_pairs_abacus.ipynb` | Quick look at a pairs file and the average number of pairs per cosmology |
 | `analysis/obvs_data_montecarlo.py` | Step 2: observational constraints |
 | `analysis/all_cosmo.py` | Step 3: sample selection and statistics |
 | `analysis/random_forest.py` | Step 4: random-forest feature importance |
 | `analysis/all_cosmo_plots.py` | Step 5: paper figures |
-| `analysis/abacus_cosmo.ipynb` | Builds the cosmology parameter tables from the AbacusSummit cosmology list |
-| `analysis/base_cosmo.ipynb` | Baseline cosmology: the $\mu$ distribution, the effect of the position shift and Hubble flow, uniformity and bootstrap tests |
-| `analysis/cosmo_analysis.ipynb` | Exploration of the results across cosmologies and of the random-forest reports |
 | `analysis/cosmologies.csv` | AbacusSummit cosmology parameters |
 | `analysis/filtered_cosmologies.csv` | The 93 cosmologies used in this work |
 | `analysis/filtered_cosmologies_latex.csv` | The same cosmologies, with LaTeX column names for plotting |
+| `analysis/montecarlo_results_paper.csv` | Output of step 2 used for the paper |
+| `notebooks/read_hdf5_pairs_abacus.ipynb` | Quick look at a pairs file and the average number of pairs per cosmology |
+| `notebooks/abacus_cosmo.ipynb` | Builds the cosmology parameter tables (the CSVs in `analysis/`) from the AbacusSummit cosmology list |
+| `notebooks/base_cosmo.ipynb` | Baseline cosmology: the $\mu$ distribution, the effect of the position shift and Hubble flow, uniformity and bootstrap tests |
+| `notebooks/cosmo_analysis.ipynb` | Exploration of the results across cosmologies and of the random-forest reports |
+
+The scripts are run from the repository root. The notebooks are run from `notebooks/` and import the pipeline modules from `analysis/`.
 
 ## Requirements
-Python 3 with `numpy`, `scipy`, `pandas`, `astropy`, `h5py`, `abacusutils`, `scikit-learn`, `imbalanced-learn`, `matplotlib`, `seaborn` and `tqdm`. `python-dotenv` is optional (see below).
+Python 3.12 with `numpy`, `scipy`, `pandas`, `astropy`, `h5py`, `abacusutils`, `scikit-learn`, `imbalanced-learn`, `matplotlib`, `seaborn` and `tqdm`. `python-dotenv` is optional (see below). The exact versions used for the paper are pinned in `requirements.txt`:
+
+```bash
+pip install -r requirements.txt
+```
 
 ## Data location
-The simulation data (`data/`) and analysis outputs (`results/`) are not tracked in this repository. Run the scripts from the repository root. By default, steps 2–5 and the notebooks look for `data/` and `results/` there. To keep them elsewhere, for example on an external drive, copy `.env.example` to `.env` and set `LGKIN_DIR` to the folder that contains them:
+The simulation data (`data/`) and analysis outputs (`results/`) are not tracked in this repository. Run the scripts from the repository root and the notebooks from `notebooks/`. By default, both look for `data/` and `results/` in the repository root. To keep them elsewhere, for example on an external drive, copy `.env.example` to `.env` and set `LGKIN_DIR` to the folder that contains them:
 
 ```bash
 pip install python-dotenv
@@ -150,3 +157,15 @@ python analysis/all_cosmo_plots.py
 ```
 
 The scripts and notebooks load `.env` automatically. `.env` is git-ignored, so each machine keeps its own. A `LGKIN_DIR` already set in your shell takes precedence. Without `python-dotenv` installed, `.env` is ignored and the repository root is used, unless `LGKIN_DIR` is exported.
+
+## Reproducibility
+To reproduce the paper's numbers exactly, use the published observational constraints instead of rerunning step 2, because `obvs_data_montecarlo.py` sets no random seed:
+
+```bash
+mkdir -p results   # or $LGKIN_DIR/results
+cp analysis/montecarlo_results_paper.csv results/montecarlo_results.csv
+```
+
+Then run steps 3–5 with `--suffix final_rev`. Rerunning step 2 gives slightly different means and standard deviations, and so slightly different cuts on $v_b$ and $\mu$ for the Realistic sample.
+
+The other random steps are seeded and reproduce exactly: `random_forest.py` uses `random_state=42`, and the bootstrap tests in `notebooks/base_cosmo.ipynb` use `default_rng(0)`. The one exception is the "Uniform" reference curve in the $\mu$ CDF (Figure 2, `all_cosmo_plots.py`; also in `base_cosmo.ipynb`). It is a fresh random draw with the same number of points as the sample (about $2\times10^5$ for c000), so it changes imperceptibly between runs.
