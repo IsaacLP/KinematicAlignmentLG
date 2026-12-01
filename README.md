@@ -3,7 +3,9 @@
 
 This repository contains all analysis code and notebooks used in the project “Barycenter kinematics in Local Group analogues”. The goal of this project is to evaluate how incorporating the Local Group barycenter velocity—its magnitude and alignment—affects the identification and physical properties of LG-analogue halo pairs in AbacusSummit cosmological simulations.
 
-The full scientific context is described in the preprint: [arXiv:2505.04054](https://arxiv.org/abs/2505.04054)
+The full scientific context is described in the article:
+
+> Isaac Alexis López-Paredes, and Jaime Ernesto Forero-Romero. 2026. “Barycenter Kinematics in Local Group Analogues.” *The Open Journal of Astrophysics* 9 (December). https://doi.org/10.33232/001c.175890.
 
 ## Scientific Motivation
 
